@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Love You Matrix Destello Más Llamativo y Texto Animado</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: black;
+    }
+
+    canvas {
+      display: block;
+    }
+
+    .touch-text {
+      position: fixed;
+      color: hotpink;
+      font-family: monospace;
+      font-size: 20px;
+      pointer-events: none;
+      transform-origin: center center;
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+      z-index: 11;
+      animation: textAppear 1s forwards;
+      text-shadow:
+        0 0 10px hotpink,
+        0 0 20px hotpink,
+        0 0 30px deeppink;
+    }
+
+    .flash-particle {
+      position: fixed;
+      width: 4px;
+      height: 20px;
+      background: hotpink;
+      border-radius: 2px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 12;
+      box-shadow:
+        0 0 10px hotpink,
+        0 0 20px deeppink;
+    }
+
+    @keyframes textAppear {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0);
+      }
+      60% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.2);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.4);
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix"></canvas>
+  <script>
+    const canvas = document.getElementById("matrix");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const phrase = "TE AMO ❤️ ";
+    const fontSize = 18;
+    let columns = Math.floor(canvas.width / fontSize);
+    let drops = new Array(columns).fill(0);
+    let letterIndices = new Array(columns).fill(0);
+
+    function draw() {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.1)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "hotpink";
+      ctx.font = fontSize + "px monospace";
+
+      for (let i = 0; i < drops.length; i++) {
+        const letterIndex = letterIndices[i];
+        const text = phrase[letterIndex];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+          letterIndices[i] = 0;
+        } else {
+          drops[i]++;
+          letterIndices[i] = (letterIndices[i] + 1) % phrase.length;
+        }
+      }
+    }
+
+    setInterval(draw, 80);
+
+    window.addEventListener("resize", () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      columns = Math.floor(canvas.width / fontSize);
+      drops = new Array(columns).fill(0);
+      letterIndices = new Array(columns).fill(0);
+    });
+
+    function showFlash(x, y) {
+      const particleCount = 20;
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement("div");
+        particle.className = "flash-particle";
+        particle.style.left = `${x}px`;
+        particle.style.top = `${y}px`;
+
+        const angle = Math.random() * 2 * Math.PI;
+        const distance = Math.random() * 80 + 40;
+        const dx = Math.cos(angle) * distance;
+        const dy = Math.sin(angle) * distance;
+
+        particle.animate([
+          {
+            transform: `translate(-50%, -50%) translate(0, 0) scale(1)`,
+            opacity: 1
+          },
+          {
+            transform: `translate(-50%, -50%) translate(${dx}px, ${dy}px) scale(0.3)`,
+            opacity: 0
+          }
+        ], {
+          duration: 700 + Math.random() * 300,
+          easing: 'ease-out',
+          fill: 'forwards'
+        });
+
+        document.body.appendChild(particle);
+        setTimeout(() => particle.remove(), 1000);
+      }
+
+      const text = document.createElement("div");
+      text.className = "touch-text";
+      text.textContent = "LOVE YOU";
+      text.style.left = `${x}px`;
+      text.style.top = `${y}px`;
+      document.body.appendChild(text);
+      setTimeout(() => text.remove(), 1000);
+    }
+
+    document.body.addEventListener("click", (e) => {
+      showFlash(e.clientX, e.clientY);
+    });
+
+    document.body.addEventListener("touchstart", (e) => {
+      const touch = e.touches[0];
+      if (touch) {
+        showFlash(touch.clientX, touch.clientY);
+      }
+    });
+  </script>
+</body>
+</html>
